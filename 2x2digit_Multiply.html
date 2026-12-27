@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>เกมฝึกการคูณเลขสองหลัก ป.3 (แนวตั้ง)</title>
+    <style>
+        /* === ตัวแปรธีมสี === */
+        :root {
+            --bg-mint: #e8f7e4;
+            --card-cream: #fff8dc;
+            --card-border: #86efac;
+            --hint-bg: #ffe4ec;
+            --hint-border: #22c55e;
+            --hint-text: #9d174d;
+            --primary: #16a34a;
+            --primary-dark: #15803d;
+            --focus-blue: #2563eb;
+            --danger: #dc2626;
+            --text-dark: #1f2937;
+            --cell-size: 50px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Sarabun', 'Leelawadee UI', 'Thonburi', 'Kanit', sans-serif;
+            background-color: var(--bg-mint);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* === ส่วนหัว: โจทย์ & ดาวสะสม === */
+        .header-card {
+            background: #ffffff;
+            border: 3px solid var(--card-border);
+            border-radius: 20px;
+            padding: 12px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .equation-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: clamp(1.35rem, 4vw, 2rem);
+            font-weight: 800;
+        }
+
+        .equation-slot {
+            min-width: 76px;
+            height: 44px;
+            padding: 0 12px;
+            border: 3px solid #374151;
+            border-radius: 10px;
+            background: #f9fafb;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-dark);
+            font-size: clamp(1.2rem, 3.5vw, 1.65rem);
+        }
+
+        .equation-slot.solved {
+            border-color: var(--primary);
+            background: #dcfce7;
+            animation: popIn 0.35s ease;
+        }
+
+        .stats-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .star-badge {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            color: #92400e;
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-icon {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .btn-icon:active {
+            transform: scale(0.94);
+        }
+
+        /* === แถบปุ่มควบคุม === */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 14px;
+            padding: 10px 18px;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 3px 0 var(--primary-dark);
+        }
+
+        .btn-primary:hover {
+            background: #15803d;
+        }
+
+        .btn-outline {
+            background: #ffffff;
+            color: var(--primary-dark);
+            border: 2px solid var(--primary);
+            box-shadow: 0 3px 0 #86efac;
+        }
+
+        .btn-outline:hover {
+            background: #f0fdf4;
+        }
+
+        /* === แถบคำใบ้แนะนำด้านบน === */
+        .hint-banner {
+            background-color: var(--hint-bg);
+            border: 3px solid var(--hint-border);
+            border-radius: 18px;
+            padding: 12px 16px;
+            text-align: center;
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            font-weight: 800;
+            color: var(--hint-text);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* === แบนเนอร์ยินดี === */
+        .win-banner {
+            display: none;
+            background: var(--primary);
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 14px 18px;
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            animation: popIn 0.35s ease;
+        }
+
+        .win-banner.show {
+            display: flex;
+        }
+
+        /* === การ์ดแสดงวิธีทำแนวตั้ง === */
+        .board-card {
+            background: var(--card-cream);
+            border: 3px solid #f5d78e;
+            border-radius: 24px;
+            padding: 20px 16px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .board-scroll {
+            width: 100%;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+            padding-bottom: 6px;
+        }
+
+        .calc-table {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: fit-content;
+        }
+
+        .calc-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 14px;
+            transition: background-color 0.25s ease, opacity 0.25s ease;
+        }
+
+        .calc-row.active-row {
+            background-color: rgba(255, 255, 255, 0.78);
+            box-shadow: 0 0 0 2px #93c5fd;
+        }
+
+        .calc-row.locked-row {
+            opacity: 0.45;
+        }
+
+        .digits-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .digits-group.underline-single {
+            border-bottom: 4px solid #1f2937;
+            padding-bottom: 6px;
+        }
+
+        .digits-group.underline-double {
+            border-bottom: 7px double #1f2937;
+            padding-bottom: 6px;
+        }
+
+        /* ป้ายชื่อหลักด้านบน */
+        .place-header {
+            width: var(--cell-size);
+            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #6b7280;
+        }
+
+        .digit-static {
+            width: var(--cell-size);
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1f2937;
+        }
+
+        .digit-static.highlight-red {
+            color: #dc2626;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        .op-col {
+            width: 30px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: #1f2937;
+        }
+
+        /* ช่องกรอกตัวเลขทีละหลัก */
+        .digit-input {
+            width: var(--cell-size);
+            height: var(--cell-size);
+            border: 3px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+            text-align: center;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #dc2626;
+            outline: none;
+            transition: all 0.15s ease;
+            caret-color: transparent;
+        }
+
+        .digit-input.empty-slot {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .digit-input.locked {
+            opacity: 0.5;
+            background: #f3f4f6;
+            pointer-events: none;
+        }
+
+        .digit-input.active {
+            border-color: var(--focus-blue);
+            background-color: #eff6ff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);
+            transform: scale(1.05);
+            z-index: 5;
+        }
+
+        .digit-input.correct {
+            border-color: #22c55e;
+            background-color: #f0fdf4;
+            color: #15803d;
+        }
+
+        .digit-input.wrong {
+            border-color: var(--danger);
+            background-color: #fef2f2;
+            color: var(--danger);
+            animation: shake 0.35s ease;
+        }
+
+        /* กล่องคำใบ้สีชมพูขอบสีเขียว ข้างแต่ละบรรทัด */
+        .row-hint-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: 8px;
+            min-width: 120px;
+        }
+
+        .row-arrow {
+            color: var(--primary);
+            font-size: 1.2rem;
+            font-weight: 900;
+        }
+
+        .row-hint-badge {
+            background-color: var(--hint-bg);
+            border: 2px solid var(--hint-border);
+            color: var(--hint-text);
+            border-radius: 10px;
+            padding: 5px 12px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            white-space: nowrap;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        /* === ส่วนตอบเลขไทยด้านล่าง === */
+        .thai-section {
+            border-top: 2px dashed #eab308;
+            padding-top: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: clamp(1.2rem, 3.5vw, 1.55rem);
+            font-weight: 800;
+            transition: opacity 0.3s ease;
+        }
+
+        .thai-section.locked {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .thai-label-underline {
+            text-decoration: underline double #1f2937 2px;
+            text-underline-offset: 5px;
+            margin-right: 4px;
+        }
+
+        .thai-input {
+            width: 148px;
+            height: 48px;
+            border: 3px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+            text-align: center;
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #dc2626;
+            padding: 0 10px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .thai-input.active {
+            border-color: var(--focus-blue);
+            background: #eff6ff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);
+        }
+
+        .thai-input.correct {
+            border-color: var(--primary);
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .thai-input.wrong {
+            border-color: var(--danger);
+            background: #fef2f2;
+            color: var(--danger);
+            animation: shake 0.35s ease;
+        }
+
+        /* === แป้นตัวเลข Numpad === */
+        .numpad-card {
+            background: #ffffff;
+            border: 3px solid var(--card-border);
+            border-radius: 20px;
+            padding: 14px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        .numpad-label {
+            text-align: center;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #4b5563;
+            margin-bottom: 10px;
+        }
+
+        .numpad-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+
+        .num-btn {
+            background: #f3f4f6;
+            border: 2px solid #d1d5db;
+            border-radius: 12px;
+            padding: 12px 0;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #1f2937;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #cbd5e1;
+            transition: transform 0.08s;
+            font-family: inherit;
+        }
+
+        .num-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #cbd5e1;
+        }
+
+        .num-btn.del {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: #b91c1c;
+            box-shadow: 0 3px 0 #f87171;
+            font-size: 1rem;
+        }
+
+        .num-btn.ok {
+            background: #dcfce7;
+            border-color: #86efac;
+            color: #15803d;
+            box-shadow: 0 3px 0 #4ade80;
+            font-size: 1rem;
+        }
+
+        /* === คอนเฟตตี === */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -20px;
+            z-index: 99;
+            border-radius: 2px;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fall {
+            to { transform: translateY(105vh) rotate(720deg); }
+        }
+
+        @media (max-width: 520px) {
+            :root {
+                --cell-size: 42px;
+            }
+            .row-hint-badge {
+                font-size: 0.9rem;
+                padding: 4px 8px;
+            }
+            .row-hint-wrap {
+                min-width: 96px;
+                margin-left: 4px;
+            }
+            .numpad-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #4b5563;
+            padding: 4px 0 12px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ส่วนหัว: โจทย์และดาวสะสม -->
+        <header class="header-card">
+            <div class="equation-box">
+                <span id="top-equation">62 × 14 =</span>
+                <span id="top-slot" class="equation-slot">?</span>
+            </div>
+            <div class="stats-group">
+                <div class="star-badge">
+                    <span>⭐</span>
+                    <span>ดาวสะสม: <span id="star-count">0</span></span>
+                </div>
+                <button class="btn-icon" id="sound-btn" onclick="toggleSound()" title="เปิด/ปิดเสียง">🔊</button>
+            </div>
+        </header>
+
+        <!-- ปุ่มควบคุม -->
+        <div class="controls">
+            <button class="btn btn-outline" onclick="loadExample()">
+                📘 โจทย์ตัวอย่าง (62 × 14)
+            </button>
+            <button class="btn btn-primary" onclick="generateRandom()">
+                🎲 สุ่มโจทย์ใหม่
+            </button>
+        </div>
+
+        <!-- แถบคำใบ้แนะนำด้านบน -->
+        <div class="hint-banner">
+            <span id="top-hint-text">ขั้นที่ 1: นำหลักหน่วย (4) ไปคูณ 62 (เริ่มใส่จากหลักหน่วยขวาสุด)</span>
+        </div>
+
+        <!-- แบนเนอร์ยินดี -->
+        <div class="win-banner" id="win-banner">
+            <span>🎉 เก่งมากเลย! ทำถูกครบทุกขั้นและตอบเลขไทยได้ถูกต้อง ได้รับ 1 ดาว ⭐</span>
+            <button class="btn btn-outline" onclick="generateRandom()">ข้อต่อไปเลย ➔</button>
+        </div>
+
+        <!-- กระดาษแสดงวิธีทำแนวตั้งชุดเดียว -->
+        <main class="board-card">
+            <div class="board-scroll">
+                <div class="calc-table">
+                    <!-- แถวชื่อหลัก -->
+                    <div class="calc-row" style="padding-top:0; padding-bottom:0;">
+                        <div class="digits-group">
+                            <span class="place-header">พัน</span>
+                            <span class="place-header">ร้อย</span>
+                            <span class="place-header">สิบ</span>
+                            <span class="place-header">หน่วย</span>
+                        </div>
+                        <span class="op-col" style="height:20px;"></span>
+                        <div class="row-hint-wrap"></div>
+                    </div>
+
+                    <!-- แถวตัวตั้ง -->
+                    <div class="calc-row" id="row-multiplicand">
+                        <div class="digits-group" id="multiplicand-cells"></div>
+                        <span class="op-col"></span>
+                        <div class="row-hint-wrap"></div>
+                    </div>
+
+                    <!-- แถวตัวคูณ -->
+                    <div class="calc-row" id="row-multiplier">
+                        <div class="digits-group underline-single" id="multiplier-cells"></div>
+                        <span class="op-col">×</span>
+                        <div class="row-hint-wrap"></div>
+                    </div>
+
+                    <!-- ขั้นที่ 1: ผลคูณหลักหน่วย -->
+                    <div class="calc-row active-row" id="row-step-1">
+                        <div class="digits-group" id="inputs-step-1"></div>
+                        <span class="op-col"></span>
+                        <div class="row-hint-wrap">
+                            <span class="row-arrow">⬅</span>
+                            <span class="row-hint-badge" id="hint-step-1">4 × 62</span>
+                        </div>
+                    </div>
+
+                    <!-- ขั้นที่ 2: ผลคูณหลักสิบ -->
+                    <div class="calc-row locked-row" id="row-step-2">
+                        <div class="digits-group underline-single" id="inputs-step-2"></div>
+                        <span class="op-col">+</span>
+                        <div class="row-hint-wrap">
+                            <span class="row-arrow">⬅</span>
+                            <span class="row-hint-badge" id="hint-step-2">10 × 62</span>
+                        </div>
+                    </div>
+
+                    <!-- ขั้นที่ 3: ผลบวกสุดท้าย -->
+                    <div class="calc-row locked-row" id="row-step-3">
+                        <div class="digits-group underline-double" id="inputs-step-3"></div>
+                        <span class="op-col"></span>
+                        <div class="row-hint-wrap">
+                            <span class="row-arrow">⬅</span>
+                            <span class="row-hint-badge" id="hint-step-3">นำมาบวกกัน</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ส่วนตอบเลขไทยด้านล่าง -->
+            <div class="thai-section locked" id="thai-section">
+                <span class="thai-label-underline">ตอบ</span>
+                <span id="bottom-equation">62 × 14 =</span>
+                <input type="text" id="thai-answer-input" class="thai-input" placeholder="๘๖๘" aria-label="คำตอบเลขไทย">
+                <button class="btn btn-primary" id="btn-check-thai" onclick="checkThaiAnswer()">✓ ตรวจคำตอบ</button>
+            </div>
+        </main>
+
+        <!-- แป้นตัวเลข Numpad (สลับอารบิก / เลขไทย อัตโนมัติ) -->
+        <section class="numpad-card">
+            <div class="numpad-label" id="numpad-label">⌨️ แป้นตัวเลข (กรอกทีละหลักจากขวาไปซ้าย ระบบเลื่อนให้อัตโนมัติ)</div>
+            <div class="numpad-grid" id="numpad-grid"></div>
+        </section>
+
+        <footer>
+            ไฟล์ HTML เดียว ใช้งานแบบออฟไลน์ได้ทันที • ฝึกการคูณสองหลักแนวตั้ง ป.3 พร้อมตอบเลขไทย
+        </footer>
+    </div>
+
+    <script>
+        // === ตัวแปรสถานะเกม ===
+        let num1 = 62;
+        let num2 = 14;
+        let answers = { 1: '248', 2: '620', 3: '868' };
+        let currentStep = 1;    // 1, 2, 3, หรือ 4 (ตอบเลขไทย)
+        let currentPos = 0;     // 0 = หน่วย (ขวาสุด), 1 = สิบ, 2 = ร้อย, 3 = พัน
+        let soundOn = true;
+        let stars = 0;
+
+        const TOTAL_COLS = 4; // พัน, ร้อย, สิบ, หน่วย
+        const toThaiMap = { '0':'๐', '1':'๑', '2':'๒', '3':'๓', '4':'๔', '5':'๕', '6':'๖', '7':'๗', '8':'๘', '9':'๙' };
+        const toArabicMap = { '๐':'0', '๑':'1', '๒':'2', '๓':'3', '๔':'4', '๕':'5', '๖':'6', '๗':'7', '๘':'8', '๙':'9' };
+
+        // === ระบบเสียงสังเคราะห์ Web Audio API ===
+        let audioCtx = null;
+        function playSound(type) {
+            if (!soundOn) return;
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContext();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                const beep = (freq, delay, dur, vol = 0.1) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + delay);
+                    gain.gain.setValueAtTime(vol, now + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + delay);
+                    osc.stop(now + delay + dur);
+                };
+                if (type === 'tap') beep(480, 0, 0.04, 0.04);
+                if (type === 'correct') { beep(523.25, 0, 0.09); beep(659.25, 0.07, 0.14); }
+                if (type === 'wrong') beep(210, 0, 0.18, 0.13);
+                if (type === 'win') {
+                    beep(523.25, 0, 0.12);
+                    beep(659.25, 0.1, 0.12);
+                    beep(783.99, 0.2, 0.12);
+                    beep(1046.50, 0.3, 0.35);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundOn = !soundOn;
+            document.getElementById('sound-btn').textContent = soundOn ? '🔊' : '🔇';
+        }
+
+        function toThaiDigits(str) {
+            return String(str).replace(/[0-9]/g, ch => toThaiMap[ch]);
+        }
+
+        function toArabicDigits(str) {
+            return String(str).replace(/[๐-๙]/g, ch => toArabicMap[ch]);
+        }
+
+        function addCommas(num) {
+            return String(num).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        // === แสดงตัวตั้งและตัวคูณในตาราง 4 หลัก ===
+        function renderStaticRow(containerId, num, highlightPos = -1) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            const padded = String(num).padStart(TOTAL_COLS, ' ');
+            for (let col = 0; col < TOTAL_COLS; col++) {
+                const span = document.createElement('span');
+                span.className = 'digit-static';
+                const ch = padded[col];
+                if (ch !== ' ') {
+                    span.textContent = ch;
+                    const posFromRight = TOTAL_COLS - 1 - col;
+                    if (posFromRight === highlightPos) {
+                        span.classList.add('highlight-red');
+                    }
+                }
+                container.appendChild(span);
+            }
+        }
+
+        // === สร้างช่องกรอกตัวเลข 4 หลัก (ซ่อนหลักที่ไม่มีตัวเลข) ===
+        function renderStepInputs(step, answerStr) {
+            const container = document.getElementById(`inputs-step-${step}`);
+            container.innerHTML = '';
+            const len = answerStr.length;
+
+            for (let col = 0; col < TOTAL_COLS; col++) {
+                const posFromRight = TOTAL_COLS - 1 - col; // 3=พัน, 2=ร้อย, 1=สิบ, 0=หน่วย
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.maxLength = 1;
+                input.inputMode = 'numeric';
+                input.dataset.step = step;
+                input.dataset.pos = posFromRight;
+
+                if (posFromRight >= len) {
+                    input.className = 'digit-input empty-slot';
+                    input.disabled = true;
+                } else {
+                    input.className = 'digit-input locked';
+                    input.disabled = true;
+                    const expectedDigit = answerStr[len - 1 - posFromRight];
+                    input.dataset.expected = expectedDigit;
+
+                    input.addEventListener('click', () => {
+                        if (step === currentStep && !input.disabled) {
+                            focusCell(step, posFromRight);
+                        }
+                    });
+                }
+
+                container.appendChild(input);
+            }
+        }
+
+        function getCell(step, pos) {
+            return document.querySelector(`.digit-input[data-step="${step}"][data-pos="${pos}"]`);
+        }
+
+        function focusCell(step, pos) {
+            document.querySelectorAll('.digit-input').forEach(el => el.classList.remove('active'));
+            const cell = getCell(step, pos);
+            if (cell && !cell.classList.contains('empty-slot') && !cell.classList.contains('correct')) {
+                cell.disabled = false;
+                cell.classList.remove('locked');
+                cell.classList.add('active');
+                cell.focus();
+                currentPos = pos;
+            }
+        }
+
+        function updateStepVisuals() {
+            const ones2 = num2 % 10;
+            const tens2 = Math.floor(num2 / 10);
+
+            // ไฮไลต์หลักตัวคูณตามขั้นตอน
+            if (currentStep === 1) {
+                renderStaticRow('multiplier-cells', num2, 0);
+                document.getElementById('top-hint-text').textContent =
+                    `ขั้นที่ 1: นำหลักหน่วย (${ones2}) ไปคูณ ${num1} (เริ่มใส่จากหลักหน่วยขวาสุด)`;
+            } else if (currentStep === 2) {
+                renderStaticRow('multiplier-cells', num2, 1);
+                document.getElementById('top-hint-text').textContent =
+                    `ขั้นที่ 2: นำหลักสิบ (${tens2 * 10}) ไปคูณ ${num1} (อย่าลืมใส่ 0 ที่หลักหน่วยขวาสุดนะจ๊ะ!)`;
+            } else if (currentStep === 3) {
+                renderStaticRow('multiplier-cells', num2, -1);
+                document.getElementById('top-hint-text').textContent =
+                    `ขั้นที่ 3: นำ ${answers[1]} บวกกับ ${answers[2]} (บวกจากหลักหน่วยขวาไปซ้าย)`;
+            } else if (currentStep === 4) {
+                renderStaticRow('multiplier-cells', num2, -1);
+                document.getElementById('top-hint-text').textContent =
+                    `เก่งมาก! ขั้นตอนสุดท้าย: กรอกคำตอบ "${num1} × ${num2}" เป็นเลขไทยด้านล่างเลยจ้า`;
+            }
+
+            // ไฮไลต์แถวที่กำลังทำ และล็อกแถวที่ยังไม่ถึง
+            for (let s = 1; s <= 3; s++) {
+                const row = document.getElementById(`row-step-${s}`);
+                row.classList.remove('active-row', 'locked-row');
+                if (s === currentStep) {
+                    row.classList.add('active-row');
+                } else if (s > currentStep) {
+                    row.classList.add('locked-row');
+                }
+            }
+        }
+
+        // === ตรวจคำตอบทีละหลักจากขวาไปซ้าย ===
+        function submitDigit(digit) {
+            if (currentStep > 3) return;
+            const cell = getCell(currentStep, currentPos);
+            if (!cell || cell.classList.contains('empty-slot') || cell.classList.contains('correct')) return;
+
+            cell.value = digit;
+            if (digit === cell.dataset.expected) {
+                playSound('correct');
+                cell.classList.remove('active', 'wrong');
+                cell.classList.add('correct');
+                cell.disabled = true;
+
+                const len = answers[currentStep].length;
+                if (currentPos + 1 < len) {
+                    // เลื่อนไปช่องถัดไปทางซ้าย (สิบ → ร้อย → พัน)
+                    setTimeout(() => focusCell(currentStep, currentPos + 1), 100);
+                } else {
+                    // เติมบรรทัดนี้ครบทุกหลักแล้ว
+                    if (currentStep < 3) {
+                        currentStep++;
+                        updateStepVisuals();
+                        setTimeout(() => focusCell(currentStep, 0), 220);
+                    } else {
+                        unlockThaiAnswer();
+                    }
+                }
+            } else {
+                playSound('wrong');
+                cell.classList.remove('active');
+                cell.classList.add('wrong');
+                setTimeout(() => {
+                    cell.value = '';
+                    cell.classList.remove('wrong');
+                    cell.classList.add('active');
+                    cell.focus();
+                }, 400);
+            }
+        }
+
+        function handleBackspace() {
+            if (currentStep === 4) {
+                const ti = document.getElementById('thai-answer-input');
+                if (!ti.disabled) {
+                    ti.value = ti.value.slice(0, -1);
+                }
+                return;
+            }
+            const cell = getCell(currentStep, currentPos);
+            if (!cell) return;
+            if (cell.value !== '' && !cell.classList.contains('correct')) {
+                cell.value = '';
+                cell.classList.remove('wrong');
+            } else if (currentPos > 0) {
+                // ถ้าช่องว่างและยังไม่ขวาสุด ให้ถอยไปขวา (เฉพาะช่องที่ยังไม่ถูก lock)
+                const prev = getCell(currentStep, currentPos - 1);
+                if (prev && !prev.classList.contains('correct')) {
+                    focusCell(currentStep, currentPos - 1);
+                }
+            }
+        }
+
+        // === ปลดล็อกส่วนตอบเลขไทย ===
+        function unlockThaiAnswer() {
+            currentStep = 4;
+            updateStepVisuals();
+            const sec = document.getElementById('thai-section');
+            sec.classList.remove('locked');
+            const ti = document.getElementById('thai-answer-input');
+            ti.classList.add('active');
+            ti.disabled = false;
+            ti.focus();
+            renderKeypad(true);
+        }
+
+        function checkThaiAnswer() {
+            if (currentStep !== 4) return;
+            const ti = document.getElementById('thai-answer-input');
+            const cleaned = toArabicDigits(ti.value).replace(/[,\s]/g, '');
+            const expectedStr = answers[3];
+
+            if (cleaned === expectedStr) {
+                playSound('win');
+                stars++;
+                document.getElementById('star-count').textContent = stars;
+                const thaiFinal = toThaiDigits(addCommas(expectedStr));
+                ti.value = thaiFinal;
+                ti.classList.remove('active', 'wrong');
+                ti.classList.add('correct');
+                ti.disabled = true;
+
+                const slot = document.getElementById('top-slot');
+                slot.textContent = thaiFinal;
+                slot.classList.add('solved');
+                document.getElementById('btn-check-thai').style.display = 'none';
+                document.getElementById('win-banner').classList.add('show');
+                document.getElementById('top-hint-text').textContent = 'สุดยอดเลย! คูณถูกต้องและตอบเลขไทยได้เป๊ะมาก 🎉';
+                launchConfetti();
+            } else {
+                playSound('wrong');
+                ti.classList.add('wrong');
+                document.getElementById('top-hint-text').textContent =
+                    `ลองตรวจเลขไทยอีกครั้งนะจ๊ะ! (ตัวอย่างเช่น ${toThaiDigits(addCommas(expectedStr))})`;
+                setTimeout(() => ti.classList.remove('wrong'), 420);
+            }
+        }
+
+        // === แป้นตัวเลข Numpad (สลับอารบิก / เลขไทย อัตโนมัติ) ===
+        function renderKeypad(isThai) {
+            const grid = document.getElementById('numpad-grid');
+            const label = document.getElementById('numpad-label');
+            grid.innerHTML = '';
+
+            label.textContent = isThai
+                ? '⌨️ แป้นพิมพ์เลขไทย (กดเติมในช่อง "ตอบ" ด้านล่างได้เลย)'
+                : '⌨️ แป้นตัวเลข (กรอกทีละหลักจากขวาไปซ้าย ระบบเลื่อนให้อัตโนมัติ)';
+
+            const digits = ['1','2','3','4','5','6','7','8','9','0'];
+            digits.forEach(d => {
+                const shown = isThai ? toThaiDigits(d) : d;
+                const btn = document.createElement('button');
+                btn.className = 'num-btn';
+                btn.textContent = shown;
+                btn.onclick = () => {
+                    playSound('tap');
+                    if (currentStep <= 3) {
+                        submitDigit(d);
+                    } else if (currentStep === 4) {
+                        const ti = document.getElementById('thai-answer-input');
+                        if (!ti.disabled) ti.value += shown;
+                    }
+                };
+                grid.appendChild(btn);
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.className = 'num-btn del';
+            delBtn.textContent = '⌫ ลบ';
+            delBtn.onclick = handleBackspace;
+            grid.appendChild(delBtn);
+
+            const okBtn = document.createElement('button');
+            okBtn.className = 'num-btn ok';
+            okBtn.textContent = '✓ ตรวจ';
+            okBtn.onclick = () => {
+                if (currentStep === 4) checkThaiAnswer();
+            };
+            grid.appendChild(okBtn);
+        }
+
+        // === รองรับคีย์บอร์ดจริง ===
+        document.addEventListener('keydown', (e) => {
+            if (currentStep <= 3) {
+                if (/^[0-9]$/.test(e.key)) {
+                    e.preventDefault();
+                    submitDigit(e.key);
+                } else if (toArabicMap[e.key]) {
+                    e.preventDefault();
+                    submitDigit(toArabicMap[e.key]);
+                } else if (e.key === 'Backspace') {
+                    e.preventDefault();
+                    handleBackspace();
+                }
+            } else if (currentStep === 4 && e.key === 'Enter') {
+                e.preventDefault();
+                checkThaiAnswer();
+            }
+        });
+
+        document.getElementById('thai-answer-input').addEventListener('input', function () {
+            this.value = toThaiDigits(this.value).replace(/[^๐-๙,]/g, '');
+        });
+
+        // === คอนเฟตตีฉลอง ===
+        function launchConfetti() {
+            const colors = ['#22c55e', '#f59e0b', '#3b82f6', '#ec4899', '#8b5cf6'];
+            for (let i = 0; i < 40; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti';
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                el.style.animationDuration = (Math.random() * 1.8 + 1.4) + 's';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 3400);
+            }
+        }
+
+        // === ตั้งค่าโจทย์ ===
+        function setupProblem(a, b) {
+            num1 = a;
+            num2 = b;
+            const ones2 = b % 10;
+            const tens2 = Math.floor(b / 10);
+
+            answers = {
+                1: String(ones2 * a),
+                2: String((tens2 * 10) * a),
+                3: String(a * b)
+            };
+
+            currentStep = 1;
+            currentPos = 0;
+
+            document.getElementById('top-equation').textContent = `${a} × ${b} =`;
+            document.getElementById('bottom-equation').textContent = `${a} × ${b} =`;
+            const slot = document.getElementById('top-slot');
+            slot.textContent = '?';
+            slot.classList.remove('solved');
+            document.getElementById('win-banner').classList.remove('show');
+
+            // วาดตัวตั้งและตัวคูณ
+            renderStaticRow('multiplicand-cells', a);
+            renderStaticRow('multiplier-cells', b, 0);
+
+            // วาดช่องกรอกทั้ง 3 ขั้น
+            renderStepInputs(1, answers[1]);
+            renderStepInputs(2, answers[2]);
+            renderStepInputs(3, answers[3]);
+
+            // คำใบ้สีชมพูข้างแต่ละบรรทัด
+            document.getElementById('hint-step-1').textContent = `${ones2} × ${a}`;
+            document.getElementById('hint-step-2').textContent = `${tens2 * 10} × ${a}`;
+            document.getElementById('hint-step-3').textContent = 'นำมาบวกกัน';
+
+            // รีเซ็ตส่วนตอบเลขไทย
+            const sec = document.getElementById('thai-section');
+            sec.classList.add('locked');
+            const ti = document.getElementById('thai-answer-input');
+            ti.value = '';
+            ti.disabled = false;
+            ti.className = 'thai-input';
+            ti.placeholder = toThaiDigits(addCommas(answers[3]));
+            document.getElementById('btn-check-thai').style.display = 'inline-flex';
+
+            renderKeypad(false);
+            updateStepVisuals();
+            setTimeout(() => focusCell(1, 0), 120);
+        }
+
+        function loadExample() {
+            setupProblem(62, 14);
+        }
+
+        function generateRandom() {
+            const a = Math.floor(Math.random() * 89) + 11; // 11 - 99
+            let b = Math.floor(Math.random() * 89) + 11;   // 11 - 99
+            if (b % 10 === 0) b += Math.floor(Math.random() * 8) + 1;
+            setupProblem(a, b);
+        }
+
+        window.onload = loadExample;
+    </script>
+</body>
+</html>
